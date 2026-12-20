@@ -44,3 +44,7 @@ The place has yet to be built. There are no demonstrated results or fixed techni
 [Further research](../REFERENCES.md)
 
 *English translation of the German public project outline.*
+
+## Ongoing development
+
+[POST-PRECONCEPT · The bulletin board](../post-preconcept/en.md) documents the first public notices, observations, objections and new questions after the initial concept phase. The [complete collection of ideas](../archive/concept-en.md) includes a dated addendum.
