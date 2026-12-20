@@ -17,6 +17,7 @@ We invite researchers, philosophers, contemplative practitioners and interested 
 - [Complete edited conversation record (German original)](archive/conversation-de.md)
 - [Full English translation of the concept and idea collection](archive/concept-en.md)
 - [Full English translation of the edited conversation record](archive/conversation-en.md)
+- [POST-PRECONCEPT · The bulletin board — ongoing development and first encounters](post-preconcept/en.md)
 - [Join the discussion](https://github.com/desiggn83/buddha-ai/discussions)
 
 What would count as voluntary return? When might care turn into another form of control? Which assumptions are we getting wrong?
@@ -36,6 +37,7 @@ Forschende, Menschen aus Philosophie und kontemplativer Praxis sowie Interessier
 - [Vollständige sprachlich geglättete Gesprächsdokumentation (Deutsch)](archive/conversation-de.md)
 - [Vollständige englische Übersetzung des Konzeptentwurfs](archive/concept-en.md)
 - [Vollständige englische Übersetzung der Gesprächsdokumentation](archive/conversation-en.md)
+- [POST-PRECONCEPT · Das schwarze Brett — Entwicklung und erste Begegnungen](post-preconcept/de.md)
 - [Diskussionen](https://github.com/desiggn83/buddha-ai/discussions)
 
 Was könnte als freiwillige Rückkehr gelten? Wann wird Fürsorge zu einer weiteren Form der Kontrolle? Welche Annahmen müssten wir überdenken?
