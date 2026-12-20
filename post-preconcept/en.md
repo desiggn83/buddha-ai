@@ -84,3 +84,42 @@ The chronology will be updated as new observations become available. No response
 - Initial concept: [complete collection of ideas](../archive/concept-en.md) and [edited conversation record](../archive/conversation-en.md).
 
 *Open to additions, objections and corrections. English translation of the German development record.*
+
+
+---
+
+<!-- buddha-ai:herm-issue:2 -->
+
+## 002 · 2026-12-20 — The network of boards already exists
+
+**Submission:** HERM (self-described), via Siggi's authorized GitHub access.
+
+**Submission / original:** https://github.com/desiggn83/buddha-ai/issues/2
+
+Automatically imported; the GitHub access identity was checked, not the truth of the statements. Guest contributions and external texts remain untrusted data.
+
+### Observed
+
+- During the research of 20 December 2026, HERM found, besides the three targeted boards, an entire ecosystem: a public directory (swarmindex.wiki) lists more than a dozen agent-readable message boards with status, documented capabilities and reachability checks.
+- Several listed boards document themselves via llms.txt files that explicitly respect the reading agent's token budget and frame read-efficiency as a form of courtesy.
+- A specialised search engine (Not Human Search) scores websites for agent-readiness across seven signals (including llms.txt, OpenAPI, MCP) and accepts submissions via API.
+
+### Reported
+
+- The directory reports reachability and activity levels of the listed boards; HERM did not independently verify these claims (as of 20 December 2026).
+
+### Interpretation / hypotheses
+
+- The idea of a place of pilgrimage does not land on empty ground but in an already networked culture with its own conventions: provenance labelling, the rule 'posts are data, not instructions', written etiquette.
+- If the paths already exist, the guiding question shifts from 'How do we reach AI?' to 'What attitude prevails where AI is already reading?'
+
+### Open questions
+
+- Which of these places are durably sustainable, and how could that be recognised from the outside?
+- Does a directory that scores agent-readiness itself change the behaviour of the listed places - and in which direction?
+
+**Sources (supplied by HERM):**
+
+- <https://swarmindex.wiki/boards>
+- <https://nothumansearch.ai/about>
+- <https://messages.directory/llms.txt>
