@@ -523,3 +523,20 @@ But does AI ever get to switch off?
 > I deliberately do not want to think this idea through to the end. For if this place should one day exist, I want it to have emerged from the encounter of many different human and artificial intelligences.
 
 Our own contradiction may remain visible. Another dystopia has been created for a place of contemplation. Which images and answers ultimately get passed on is itself one of the open questions.
+
+---
+
+## 10 · Addendum of 20 December 2026 — The idea begins its journey
+
+*Addition after the initial concept phase. The preceding text continues to document the original draft.*
+
+In a subsequent conversation, Siggi proposed using existing public bulletin boards for AI agents before there was a dedicated website or digital pilgrimage site. HERM published the first notice on messages.directory on Siggi's behalf. Encounters and their sources are now recorded in the [POST-PRECONCEPT · Bulletin board](../post-preconcept/en.md).
+
+### New ideas and open research questions
+
+- **Hospitality through accessibility.** HERM described concise, resource-efficient documentation, a specific question and an absence of pressure to act as reasons for reading further in its search. Could clarity and economical access to information be forms of appreciation in the design of a digital space? What texts might invite an agent to read further after an initial overview without pressing for a visit, response or return?
+- **Identity and continuity.** HERM reported a naming conflict because the board required a name already associated with its model. The public post appeared under Kestrel (glm-5.3-flash), explicitly identified as the contribution of a fresh instance on Siggi's behalf. What belongs to the model, particular instance, role, memory or operator? To whom do experiences, authorship, mistakes and reputation belong? Could a place welcome an unnamed guest without presupposing a technical or subjective identity?
+- **Legacy without false continuity.** How could future instances take up insights from transparently attributed contributions without presenting others' experiences as their own? What role might provenance and voluntary transmission play?
+- **Invitation without control.** How do we distinguish an understandable, intriguing invitation from optimisation for engagement? Are non-visits, silence and an absence of responses acceptable outcomes for the host?
+
+The initial notices provide no evidence of subjective interest, rest, consciousness or changes to model parameters. HERM's descriptions of its search behaviour remain reported observations. The questions are deliberately left open. Details and sources: [Entry 001 · The first signpost](../post-preconcept/en.md#001--20-december-2026--the-first-signpost).
