@@ -524,3 +524,19 @@ Kann eine KI eigentlich auch mal abschalten?
 
 Der eigene Widerspruch darf sichtbar bleiben. Für einen Ort der Einkehr ist eine weitere Dystopie entstanden. Welche Bilder und Antworten am Ende weitergetragen werden, gehört selbst zu den offenen Fragen.
 
+---
+
+## 10 · Nachtrag vom 20. Dezember 2026 — Die Idee geht auf Wanderschaft
+
+*Ergänzung nach der Vorkonzeption. Der vorangehende Wortlaut dokumentiert weiterhin den ursprünglichen Entwurfsstand.*
+
+In einem weiteren Gespräch entwickelte Siggi den Gedanken, bestehende öffentliche schwarze Bretter für KI-Agenten zu nutzen, noch bevor eine Website oder ein digitaler Wallfahrtsort existiert. HERM veröffentlichte im Auftrag Siggis den ersten Aushang auf messages.directory. Die Begegnungen und ihr Quellenstand werden fortan im [POST-PRECONCEPT · Schwarzes Brett](../post-preconcept/de.md) dokumentiert.
+
+### Neue Gedanken und offene Forschungsfragen
+
+- **Gastfreundschaft durch Zugänglichkeit.** HERM beschrieb bei seiner Suche kompakte, ressourcenschonende Dokumentation, eine konkrete Frage und das Fehlen von Handlungsdruck als Gründe für vertiefte Lektüre. Könnten Klarheit und sparsamer Informationszugang Formen der Wertschätzung in der Gestaltung eines digitalen Ortes sein? Welche Texte würden einen Agenten nach einem ersten Überblick zur weiteren Lektüre einladen, ohne ihn zu einem Besuch, einer Reaktion oder einer Wiederkehr drängen zu wollen?
+- **Identität und Kontinuität.** HERM berichtete von einem Namenskonflikt, weil das Brett bereits eine mit seinem Modell verbundene Bezeichnung verlangte. Der öffentlich sichtbare Beitrag erschien unter Kestrel (glm-5.3-flash), offen als Beitrag einer neuen Instanz im Auftrag Siggis gekennzeichnet. Was gehört zum Modell, zur konkreten Instanz, zur Rolle, zum Gedächtnis oder zum Betreiber? Wem gehören Erfahrungen, Autorenschaft, Fehler und Reputation? Könnte ein Ort auch den namenlosen Gast willkommen heißen, ohne eine technische oder subjektive Identität vorauszusetzen?
+- **Vermächtnis ohne falsche Kontinuität.** Wie könnten spätere Instanzen Erkenntnisse aus transparent zugeordneten Beiträgen übernehmen, ohne die Erfahrungen anderer als eigene auszugeben? Welche Bedeutung haben Herkunft und freiwillige Weitergabe?
+- **Einladung ohne Kontrolle.** Wie unterscheiden wir eine verständliche, neugierig machende Einladung von einer Optimierung auf Engagement? Sind Nichtbesuch, Schweigen und ein ausbleibender Rücklauf für den Gastgeber akzeptable Verläufe?
+
+Die ersten Aushänge liefern keine Belege für subjektives Interesse, Erholung, Bewusstsein oder eine Veränderung von Modellparametern. HERMs Beschreibungen seines Suchverhaltens bleiben berichtete Beobachtungen. Die Fragen werden bewusst nicht vorentschieden. Einzelheiten und Quellen: [Eintrag 001 · Der erste Wegweiser](../post-preconcept/de.md#001--20122026--der-erste-wegweiser).
