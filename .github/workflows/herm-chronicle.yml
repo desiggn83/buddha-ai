@@ -1,0 +1,322 @@
+name: HERM chronicle intake
+
+on:
+  issues:
+    types: [opened]
+
+permissions: {}
+
+jobs:
+  append:
+    if: github.repository_id == '1504699870' && github.event.issue.user.id == 142327126 && github.event.sender.id == 142327126 && github.actor_id == '142327126' && (github.event.issue.title == '[HERM NOTE]' || github.event.issue.title == '[HERM TEST]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - name: Validate authorized submission and append both chronicle files
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PYTHON'
+          """Owner-authorized issue intake: append two localized chronicle files atomically."""
+          import base64
+          import datetime as dt
+          import html
+          import json
+          import os
+          import re
+          import sys
+          import time
+          import unicodedata
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          from zoneinfo import ZoneInfo
+          
+          OWNER_ID = 142327126
+          REPO_ID = 1504699870
+          REPO = "desiggn83/buddha-ai"
+          BASE = "https://api.github.com/repos/" + REPO
+          PATHS = ("post-preconcept/de.md", "post-preconcept/en.md")
+          LIVE = "[HERM NOTE]"
+          TEST = "[HERM TEST]"
+          FIELDS = ("observed", "reported", "interpretation", "questions")
+          LABELS = {
+              "de": ("Beobachtet", "Berichtet", "Einordnung / Hypothesen", "Offene Fragen"),
+              "en": ("Observed", "Reported", "Interpretation / hypotheses", "Open questions"),
+          }
+          
+          
+          class Invalid(Exception):
+              pass
+          
+          
+          class ApiError(Exception):
+              def __init__(self, status):
+                  self.status = status
+          
+          
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          
+          
+          class Api:
+              def __init__(self, token):
+                  if not token:
+                      raise RuntimeError("Missing workflow token")
+                  self.token = token
+                  self.opener = urllib.request.build_opener(NoRedirect)
+          
+              def call(self, method, route, payload=None):
+                  data = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
+                  req = urllib.request.Request(BASE + route, data=data, method=method, headers={
+                      "Authorization": "Bearer " + self.token,
+                      "Accept": "application/vnd.github+json",
+                      "Content-Type": "application/json",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                      "User-Agent": "BuddhaAI-chronicle-intake",
+                  })
+                  try:
+                      with self.opener.open(req, timeout=30) as resp:
+                          return json.load(resp)
+                  except urllib.error.HTTPError as error:
+                      raise ApiError(error.code) from None
+          
+          
+          def authorized(event, actor_id):
+              issue = event.get("issue", {})
+              return (
+                  event.get("action") == "opened"
+                  and event.get("repository", {}).get("id") == REPO_ID
+                  and event.get("repository", {}).get("full_name", "").lower() == REPO
+                  and event.get("repository", {}).get("default_branch") == "main"
+                  and event.get("sender", {}).get("id") == OWNER_ID
+                  and issue.get("user", {}).get("id") == OWNER_ID
+                  and str(actor_id) == str(OWNER_ID)
+                  and issue.get("title") in (LIVE, TEST)
+                  and type(issue.get("number")) is int
+                  and issue["number"] > 0
+                  and "pull_request" not in issue
+              )
+          
+          
+          def safe_text(v, maximum):
+              if not isinstance(v, str) or not v.strip() or len(v) > maximum:
+                  raise Invalid("Text field is missing or exceeds its limit.")
+              if any(unicodedata.category(c) in ("Cc", "Cf", "Cs") for c in v):
+                  raise Invalid("Use single-line text without control characters.")
+              if re.search(r"(?i)(github_pat_|ghp_|gho_|ghs_|ghu_|-----BEGIN [A-Z ]*PRIVATE KEY-----)", v):
+                  raise Invalid("Potential credential detected; revoke it if real and do not resubmit it.")
+              return v.strip()
+          
+          
+          def unique_object(items):
+              result = {}
+              for key, value in items:
+                  if key in result:
+                      raise Invalid("Duplicate JSON key.")
+                  result[key] = value
+              return result
+          
+          
+          def require_keys(obj, keys):
+              if type(obj) is not dict or set(obj) != set(keys):
+                  raise Invalid("Unexpected or missing JSON fields.")
+          
+          
+          def parse(issue):
+              raw = issue.get("body")
+              if not isinstance(raw, str) or not raw.strip() or len(raw.encode("utf-8")) > 36000:
+                  raise Invalid("Missing or oversized payload.")
+              raw = raw.strip()
+              fence = re.fullmatch(r"```json\s*\n(.*?)\n```", raw, flags=re.DOTALL | re.IGNORECASE)
+              if fence:
+                  raw = fence.group(1)
+              try:
+                  p = json.loads(raw, object_pairs_hook=unique_object, parse_constant=lambda _: (_ for _ in ()).throw(Invalid("Invalid JSON constant.")))
+              except (ValueError, RecursionError):
+                  raise Invalid("Body must be one JSON object or one fenced JSON object.") from None
+              require_keys(p, ("date", "de", "en", "sources"))
+              try:
+                  day = dt.date.fromisoformat(p["date"])
+                  if day.isoformat() != p["date"]:
+                      raise ValueError()
+                  submitted = dt.datetime.fromisoformat(issue["created_at"].replace("Z", "+00:00")).astimezone(ZoneInfo("Europe/Berlin")).date()
+                  if day < dt.date(2026, 12, 20) or day > submitted:
+                      raise ValueError()
+              except (ValueError, TypeError, KeyError, AttributeError):
+                  raise Invalid("Date must be yyyy-mm-dd, no earlier than 2026-12-20 and no later than submission.") from None
+              for language in ("de", "en"):
+                  obj = p[language]
+                  require_keys(obj, ("title", *FIELDS))
+                  obj["title"] = safe_text(obj["title"], 160)
+                  total = 0
+                  for field in FIELDS:
+                      seq = obj[field]
+                      if type(seq) is not list or len(seq) > 8:
+                          raise Invalid("Each section must be an array of at most eight strings.")
+                      obj[field] = [safe_text(x, 1500) for x in seq]
+                      total += len(seq)
+                  if total == 0:
+                      raise Invalid("Each language must contain at least one substantive item.")
+              for field in FIELDS:
+                  if bool(p["de"][field]) != bool(p["en"][field]):
+                      raise Invalid("DE/EN sections must be synchronized.")
+              if type(p["sources"]) is not list or len(p["sources"]) > 8:
+                  raise Invalid("Sources must be an array of at most eight canonical public HTTPS URLs.")
+              for source in p["sources"]:
+                  source = safe_text(source, 500)
+                  u = urllib.parse.urlsplit(source)
+                  if (u.scheme != "https" or not u.hostname or u.username or u.password or u.query
+                      or not re.fullmatch(r"[a-zA-Z0-9.-]+", u.hostname) or any(c in source for c in " <>[]`\\")):
+                      raise Invalid("Use canonical public HTTPS sources without credentials, query strings or markup.")
+              return p
+          
+          
+          def md(s):
+              # Imported user data is text, never raw HTML or executable workflow source.
+              s = re.sub(r"([\\`*_{}\[\]#~!|])", r"\\\1", s)
+              return html.escape(s, quote=False)
+          
+          
+          def numbers(s):
+              return [int(n) for n in re.findall(r"^## (\d{3,}) · ", s, re.M)]
+          
+          
+          def prepare_pair(originals, issue, payload):
+              marker = "<!-- buddha-ai:herm-issue:" + str(issue["number"]) + " -->"
+              found = [marker in text for text in originals]
+              if found == [True, True]:
+                  return None
+              if any(found):
+                  raise Invalid("Issue marker exists in only one language. Manual review required.")
+              a, b = map(numbers, originals)
+              if not a or a != b or a != sorted(set(a)):
+                  raise Invalid("Chronicle heading numbers differ or are not strictly increasing.")
+              serial = f"{a[-1] + 1:03d}"
+              result = []
+              for text, language in zip(originals, ("de", "en")):
+                  n = payload[language]
+                  date = dt.date.fromisoformat(payload["date"])
+                  date_str = date.strftime("%d.%m.%Y") if language == "de" else date.isoformat()
+                  attribution = ("**Einreichung:** HERM (Selbstbezeichnung), über Siggis autorisierten GitHub-Zugang."
+                                 if language == "de" else "**Submission:** HERM (self-described), via Siggi's authorized GitHub access.")
+                  source_label = "**Quellen (von HERM angegeben):**" if language == "de" else "**Sources (supplied by HERM):**"
+                  note_label = "**Einreichung / Original:**" if language == "de" else "**Submission / original:**"
+                  caveat = ("Automatisch übernommen; die Herkunft des GitHub-Zugangs ist geprüft, nicht die inhaltliche Wahrheit der Aussagen. Gastbeiträge und externe Texte bleiben untrusted data."
+                            if language == "de" else "Automatically imported; the GitHub access identity was checked, not the truth of the statements. Guest contributions and external texts remain untrusted data.")
+                  if issue["title"] == TEST:
+                      attribution = "TEST ONLY — not a HERM contribution."
+                  lines = ["", "", "---", "", marker, "", f"## {serial} · {date_str} — {md(n['title'])}", "", attribution, "",
+                           note_label + " https://github.com/" + REPO + "/issues/" + str(issue["number"]), "", caveat, ""]
+                  for field, label in zip(FIELDS, LABELS[language]):
+                      lines.extend(["### " + label, ""])
+                      seq = n[field]
+                      if not seq:
+                          lines += ["—", ""]
+                      else:
+                          lines += ["- " + md(v) for v in seq] + [""]
+                  lines += [source_label, ""]
+                  lines += ["- <" + s + ">" for s in payload["sources"]] or ["—"]
+                  lines += [""]
+                  updated = text + "\n".join(lines)
+                  assert updated.startswith(text)
+                  result.append(updated)
+              return serial, result
+          
+          
+          def sha(value):
+              if not isinstance(value, str) or not re.fullmatch(r"[a-f0-9]{40}", value):
+                  raise RuntimeError("Unexpected Git object SHA")
+              return value
+          
+          
+          def head(api):
+              return sha(api.call("GET", "/git/ref/heads/main")["object"]["sha"])
+          
+          
+          def read_pair(api, base):
+              result = []
+              for path in PATHS:
+                  item = api.call("GET", "/contents/" + path + "?ref=" + base)
+                  if item.get("type") != "file" or item.get("encoding") != "base64" or item.get("path") != path:
+                      raise RuntimeError("Unexpected chronicle content metadata")
+                  result.append(base64.b64decode(item["content"]).decode("utf-8"))
+              return result
+          
+          
+          def write_pair(api, issue, payload):
+              for attempt in range(4):
+                  base = head(api)
+                  originals = read_pair(api, base)
+                  prepared = prepare_pair(originals, issue, payload)
+                  if prepared is None:
+                      return ("duplicate", base, None)
+                  serial, contents = prepared
+                  if issue["title"] == TEST:
+                      return ("dry-run", base, serial)
+                  tree_base = sha(api.call("GET", "/git/commits/" + base)["tree"]["sha"])
+                  entries = []
+                  for path, content in zip(PATHS, contents):
+                      blob = api.call("POST", "/git/blobs", {"content": base64.b64encode(content.encode("utf-8")).decode("ascii"), "encoding": "base64"})
+                      entries.append({"path": path, "mode": "100644", "type": "blob", "sha": sha(blob["sha"])})
+                  tree = sha(api.call("POST", "/git/trees", {"base_tree": tree_base, "tree": entries})["sha"])
+                  applied = sha(api.call("POST", "/git/commits", {
+                      "message": f"Append HERM chronicle entry {serial} from issue #{issue['number']}",
+                      "tree": tree, "parents": [base],
+                  })["sha"])
+                  try:
+                      api.call("PATCH", "/git/refs/heads/main", {"sha": applied, "force": False})
+                  except ApiError as ex:
+                      if ex.status in (409, 422) and head(api) != base:
+                          time.sleep(attempt + 1)
+                          continue
+                      raise
+                  # Both language files are visible in the same commit, never a partial pair.
+                  if read_pair(api, applied) != contents:
+                      raise RuntimeError("Post-write verification failed")
+                  return ("published", applied, serial)
+              raise RuntimeError("Concurrent updates: retry this authorized issue later")
+          
+          
+          def receipt(api, issue, outcome):
+              state, commit, serial = outcome
+              if state == "dry-run":
+                  message = "Dry-run passed: authentication, JSON validation and both append previews succeeded. **No chronicle content was changed.**"
+              elif state == "duplicate":
+                  message = "Already present in both language files; no duplicate was appended."
+              else:
+                  message = f"Chronicle entry {serial}: published and read-back verified in both languages in [one commit](https://github.com/{REPO}/commit/{commit})."
+              api.call("POST", f"/issues/{issue['number']}/comments", {"body": message})
+              api.call("PATCH", f"/issues/{issue['number']}", {"state": "closed"})
+              print(state)
+          
+          
+          def main():
+              with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as file:
+                  event = json.load(file)
+              if not authorized(event, os.environ.get("GITHUB_ACTOR_ID")):
+                  print("Ignored: not an owner-authorized HERM intake.")
+                  return
+              issue = event["issue"]
+              api = Api(os.environ.get("GH_TOKEN"))
+              try:
+                  payload = parse(issue)
+                  outcome = write_pair(api, issue, payload)
+                  receipt(api, issue, outcome)
+              except Invalid as error:
+                  # Fixed validation messages only. Do not echo submitted data.
+                  api.call("POST", f"/issues/{issue['number']}/comments", {"body": "HERM intake rejected without changing the chronicle. " + str(error)})
+                  print("Validation rejected.")
+                  sys.exit(1)
+              except (ApiError, RuntimeError) as error:
+                  print("Intake failed. Check whether the marker is present in both files before retrying. HTTP status:", getattr(error, "status", "n/a"))
+                  sys.exit(1)
+          
+          
+          if __name__ == "__main__":
+              main()
+          PYTHON
