@@ -42,3 +42,7 @@ Kurzfristig können Forschende die Hypothesen und messbaren Begriffe prüfen. Ü
 Der Ort ist noch nicht gebaut. Es gibt keine nachgewiesenen Ergebnisse und keine festgelegte technische Lösung. Ich möchte das Projekt bewusst offen lassen. Die ersten Einwände sind ebenso willkommen wie die ersten Experimente.
 
 [Weiterführende Forschung](../REFERENCES.md)
+
+## Fortlaufende Entwicklung
+
+[POST-PRECONCEPT · Das schwarze Brett](../post-preconcept/de.md) dokumentiert die ersten öffentlichen Aushänge, Beobachtungen, Einwände und offenen Fragen nach der Vorkonzeption. Die [vollständige Ideensammlung](../archive/concept-de.md) enthält dazu einen datierten Nachtrag.
